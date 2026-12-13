@@ -1,123 +1,332 @@
-/* =========================================================
-   Elakkiya S - Portfolio scripts
-   1. Mobile menu  2. Typing titles  3. Scroll reveal
-   4. Active nav link  5. Placeholder links  6. Contact form
-   ========================================================= */
 
-document.documentElement.classList.add("js");
+document.addEventListener("DOMContentLoaded", function () {
 
-/* ---------- 1. Mobile menu ---------- */
-const toggle = document.querySelector(".nav-toggle");
-const menu = document.getElementById("nav-links");
+  // =====================================
+  // 1. TYPING ANIMATION
+  // =====================================
 
-function setMenu(open) {
-  menu.classList.toggle("open", open);
-  toggle.setAttribute("aria-expanded", String(open));
-  toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-}
-toggle.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
-// Close the menu after tapping a link or pressing Escape
-menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+  const titles = [
+    "Data Analyst",
+    "Python Developer",
+    "Software Developer",
+    "IT Professional"
+  ];
 
-/* ---------- 2. Typing animation for the titles ---------- */
-const titles = ["Aspiring Data Analyst", "Python Developer"];
-const typedEl = document.getElementById("typed");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const typedEl = document.getElementById("typed");
 
-if (!reduceMotion) {
-  let titleIndex = 0, charIndex = titles[0].length, deleting = true;
-  function type() {
-    const word = titles[titleIndex];
-    charIndex += deleting ? -1 : 1;
-    typedEl.textContent = word.slice(0, charIndex);
-    let delay = deleting ? 45 : 90;
-    if (!deleting && charIndex === word.length) { deleting = true; delay = 1800; }   // pause when fully typed
-    else if (deleting && charIndex === 0) { deleting = false; titleIndex = (titleIndex + 1) % titles.length; delay = 400; }
-    setTimeout(type, delay);
-  }
-  setTimeout(type, 1800);
-}
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
 
-/* ---------- 3. Scroll reveal ---------- */
-const revealEls = document.querySelectorAll(".reveal");
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add("visible"); io.unobserve(entry.target); }
-    });
-  }, { threshold: 0.15 });
-  revealEls.forEach((el) => io.observe(el));
-} else {
-  revealEls.forEach((el) => el.classList.add("visible"));
-}
+  if (typedEl && !reduceMotion) {
 
-/* ---------- 4. Highlight the current section in the nav ---------- */
-const navLinks = document.querySelectorAll(".nav-links a");
-const sections = [...navLinks].map((a) => document.querySelector(a.getAttribute("href")));
-if ("IntersectionObserver" in window) {
-  const spy = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+    let titleIndex = 0;
+    let charIndex = titles[0].length;
+    let deleting = true;
+
+    function type() {
+
+      const word = titles[titleIndex];
+
+      charIndex += deleting ? -1 : 1;
+
+      typedEl.textContent = word.slice(0, charIndex);
+
+      let delay = deleting ? 45 : 90;
+
+      if (!deleting && charIndex === word.length) {
+
+        deleting = true;
+        delay = 1800;
+
+      } else if (deleting && charIndex === 0) {
+
+        deleting = false;
+
+        titleIndex = (titleIndex + 1) % titles.length;
+
+        delay = 400;
+
       }
+
+      setTimeout(type, delay);
+    }
+
+    setTimeout(type, 1800);
+  }
+
+
+  // =====================================
+  // 2. MOBILE NAVIGATION MENU
+  // =====================================
+
+  const navToggle = document.querySelector(".nav-toggle");
+  const navLinks = document.querySelector(".nav-links");
+
+  if (navToggle && navLinks) {
+
+    navToggle.addEventListener("click", function () {
+
+      const isOpen = navToggle.getAttribute("aria-expanded") === "true";
+
+      navToggle.setAttribute("aria-expanded", String(!isOpen));
+
+      navLinks.classList.toggle("active");
+
     });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  sections.forEach((s) => s && spy.observe(s));
-}
 
-/* ---------- 5. Placeholder links ---------- */
-// Links marked data-placeholder do nothing until you add a real URL.
-document.querySelectorAll("[data-placeholder]").forEach((link) => {
-  const href = link.getAttribute("href");
-  if (href === "#" || href.includes("your-")) {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      alert("This link is a placeholder. Add your real URL in index.html.");
+    const navItems = navLinks.querySelectorAll("a");
+
+    navItems.forEach(function (link) {
+
+      link.addEventListener("click", function () {
+
+        navLinks.classList.remove("active");
+
+        navToggle.setAttribute("aria-expanded", "false");
+
+      });
+
     });
+
   }
+
+
+  // =====================================
+  // 3. SCROLL REVEAL ANIMATION
+  // =====================================
+
+  const revealElements = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window && !reduceMotion) {
+
+    const revealObserver = new IntersectionObserver(
+      function (entries, observer) {
+
+        entries.forEach(function (entry) {
+
+          if (entry.isIntersecting) {
+
+            entry.target.classList.add("visible");
+
+            observer.unobserve(entry.target);
+
+          }
+
+        });
+
+      },
+      {
+        threshold: 0.15
+      }
+    );
+
+    revealElements.forEach(function (element) {
+
+      revealObserver.observe(element);
+
+    });
+
+  } else {
+
+    revealElements.forEach(function (element) {
+
+      element.classList.add("visible");
+
+    });
+
+  }
+
+
+  // =====================================
+  // 4. ACTIVE NAVIGATION HIGHLIGHT
+  // =====================================
+
+  const sections = document.querySelectorAll("main section[id]");
+  const navItems = document.querySelectorAll(".nav-links a");
+
+  if ("IntersectionObserver" in window) {
+
+    const sectionObserver = new IntersectionObserver(
+      function (entries) {
+
+        entries.forEach(function (entry) {
+
+          if (entry.isIntersecting) {
+
+            const currentId = entry.target.getAttribute("id");
+
+            navItems.forEach(function (link) {
+
+              link.classList.remove("active");
+
+              if (link.getAttribute("href") === "#" + currentId) {
+
+                link.classList.add("active");
+
+              }
+
+            });
+
+          }
+
+        });
+
+      },
+      {
+        threshold: 0.4
+      }
+    );
+
+    sections.forEach(function (section) {
+
+      sectionObserver.observe(section);
+
+    });
+
+  }
+
+
+  // =====================================
+  // 5. FLOATING SKILLS ANIMATION
+  // =====================================
+
+  if (!reduceMotion) {
+
+    const skillItems = document.querySelectorAll(
+      "#skills .chips li"
+    );
+
+    skillItems.forEach(function (item, index) {
+
+      item.style.display = "inline-block";
+
+      item.style.animation = "floatSkill 3s ease-in-out infinite";
+
+      item.style.animationDelay = (index * 0.2) + "s";
+
+      item.style.transition = "transform 0.3s ease, box-shadow 0.3s ease";
+
+      item.addEventListener("mouseenter", function () {
+
+        item.style.transform = "translateY(-8px) scale(1.08)";
+
+        item.style.boxShadow = "0 8px 20px rgba(0, 220, 255, 0.2)";
+
+      });
+
+      item.addEventListener("mouseleave", function () {
+
+        item.style.transform = "";
+
+        item.style.boxShadow = "";
+
+      });
+
+    });
+
+    const floatingStyle = document.createElement("style");
+
+    floatingStyle.textContent = `
+      @keyframes floatSkill {
+        0%, 100% {
+          translate: 0 0;
+        }
+
+        50% {
+          translate: 0 -7px;
+        }
+      }
+    `;
+
+    document.head.appendChild(floatingStyle);
+
+  }
+
+
+  // =====================================
+  // 6. CONTACT FORM
+  // =====================================
+
+  const contactForm = document.getElementById("contact-form");
+
+  const formStatus = document.getElementById("form-status");
+
+  if (contactForm && formStatus) {
+
+    contactForm.addEventListener("submit", async function (event) {
+
+      event.preventDefault();
+
+      const submitButton = contactForm.querySelector(
+        'button[type="submit"]'
+      );
+
+      const originalText = submitButton.textContent;
+
+      submitButton.disabled = true;
+
+      submitButton.textContent = "Sending...";
+
+      formStatus.textContent = "";
+
+      try {
+
+        const response = await fetch(contactForm.action, {
+
+          method: "POST",
+
+          body: new FormData(contactForm),
+
+          headers: {
+            "Accept": "application/json"
+          }
+
+        });
+
+        if (response.ok) {
+
+          formStatus.textContent = "Message sent successfully!";
+
+          contactForm.reset();
+
+        } else {
+
+          formStatus.textContent =
+            "Unable to send message. Please try again.";
+
+        }
+
+      } catch (error) {
+
+        formStatus.textContent =
+          "Something went wrong. Please try again.";
+
+      } finally {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent = originalText;
+
+      }
+
+    });
+
+  }
+
+
+  // =====================================
+  // 7. FOOTER CURRENT YEAR
+  // =====================================
+
+  const footerText = document.querySelector(".footer p");
+
+  if (footerText) {
+
+    footerText.textContent =
+      "© " + new Date().getFullYear() +
+      " Elakkiya S. All Rights Reserved.";
+
+  }
+
 });
-
-/* ---------- 6. Contact form ---------- */
-/*
-  This form does NOT send messages yet.
-  To make it work for free:
-  1. Create an account at https://formspree.io and make a form.
-  2. Paste your endpoint below, e.g. "https://formspree.io/f/abcdwxyz"
-*/
-const FORM_ENDPOINT = "https://formspree.io/f/maeolqzb"; // leave empty until you have an endpoint
-
-const form = document.getElementById("contact-form");
-const status = document.getElementById("form-status");
-
-function showStatus(text, isError) {
-  status.textContent = text;
-  status.classList.toggle("error", isError);
-}
-
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const data = new FormData(form);
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.get("email"));
-
-  if (!data.get("name").trim() || !emailOk || !data.get("message").trim()) {
-    showStatus("Enter your name, a valid email and a message.", true);
-    return;
-  }
-  if (!FORM_ENDPOINT) {
-    showStatus("This form is not connected yet, so nothing was sent. Please use the email address on this page.", true);
-    return;
-  }
-  try {
-    showStatus("Sending...", false);
-    const res = await fetch(FORM_ENDPOINT, { method: "POST", body: data, headers: { Accept: "application/json" } });
-    if (!res.ok) throw new Error("Request failed");
-    form.reset();
-    showStatus("Message sent. Thank you!", false);
-  } catch (err) {
-    showStatus("Message could not be sent. Please try again or email me directly.", true);
-  }
-});
-
-/* Footer year */
-document.getElementById("year").textContent = new Date().getFullYear();
