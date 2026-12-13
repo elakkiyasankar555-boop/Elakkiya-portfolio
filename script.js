@@ -187,6 +187,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
 
+ 
   // =====================================
   // 5. FLOATING SKILLS ANIMATION
   // =====================================
@@ -200,27 +201,20 @@ document.addEventListener("DOMContentLoaded", function () {
     skillItems.forEach(function (item, index) {
 
       item.style.display = "inline-block";
-
       item.style.animation = "floatSkill 3s ease-in-out infinite";
-
       item.style.animationDelay = (index * 0.2) + "s";
-
       item.style.transition = "transform 0.3s ease, box-shadow 0.3s ease";
 
       item.addEventListener("mouseenter", function () {
-
+        item.style.animationPlayState = "paused";
         item.style.transform = "translateY(-8px) scale(1.08)";
-
         item.style.boxShadow = "0 8px 20px rgba(0, 220, 255, 0.2)";
-
       });
 
       item.addEventListener("mouseleave", function () {
-
+        item.style.animationPlayState = "running";
         item.style.transform = "";
-
         item.style.boxShadow = "";
-
       });
 
     });
@@ -230,11 +224,11 @@ document.addEventListener("DOMContentLoaded", function () {
     floatingStyle.textContent = `
       @keyframes floatSkill {
         0%, 100% {
-          translate: 0 0;
+          transform: translateY(0);
         }
 
         50% {
-          translate: 0 -7px;
+          transform: translateY(-7px);
         }
       }
     `;
@@ -242,7 +236,6 @@ document.addEventListener("DOMContentLoaded", function () {
     document.head.appendChild(floatingStyle);
 
   }
-
 
   // =====================================
   // 6. CONTACT FORM
